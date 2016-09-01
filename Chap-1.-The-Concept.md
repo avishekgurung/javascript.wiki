@@ -34,4 +34,4 @@ Here a() is just being called inside b() and a() does not sit inside b() physica
 
 ## Execution Context: While we can have many lexical environments in our program, but the one that is currently running is managed by the Execution Context. It can contain things more than what we have written in our program since our program is translated or processed by other programs.
 
-**So Execution Context is a wrapper around the lexical environment that is currently running.**
+****So Execution Context is a wrapper around the lexical environment that is currently running.****
