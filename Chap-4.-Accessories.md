@@ -418,7 +418,7 @@ document.getElementById('warn').addEventListener('click',function(){
 So our variable is safe from external scripts.
 OR simply give an example of Module Design Pattern.
 
-##What are the techniques to optimize your Javascript code? <span id="code-optimization"></span>
+##What are the techniques to optimize your Javascript code? <div id="code-optimization"></div>
 **1. Protoype**
 
 	
