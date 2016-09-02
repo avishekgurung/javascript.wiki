@@ -1,4 +1,4 @@
-_Look into the <a href="https://github.com/avishekgurung/javascript/wiki/Chap-4.-Accessories">Accessories</a> for Code-Optimization Theory._
+_Look into the <a href="https://github.com/avishekgurung/javascript/wiki/Chap-4.-Accessories" target="_blank">Accessories</a> for Code-Optimization Theory._
 
 **1. Calculating the length of an array before hand.**
 
