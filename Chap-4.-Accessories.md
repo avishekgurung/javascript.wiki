@@ -1,64 +1,36 @@
 ##Memory Leaks
-In Javascript, we rarely think of memory management. But as applications become more complex and Ajaxy. And visitors stays in the page for long time, the browser may occupy 1GB+ memory or more.
-
 In Java/Javascript, if the object in a memory is no more referenced (meaning if there are no reference variable pointing to that object), then a Garbage Collector (of browser in case of JS), cleans these un-referenced object and frees up the memory.
 
-Memory Leak happens if some how, these objects are not removed from the memory. Memory Leaks can happen because of Browser Bug, Browser Extension Bug or Bad Code Architecture.
+If there are objects/variables that are no longer needed in our program but still has some reference pointing to them then they tend to exists in the memory, occupying space (i.e. they are not garbage collected). This leads is memory leak.
 
-Garbage Collection Example:
+When a page refreshes then the memory is freed. But in case of SPA, the page does not refresh. So if we have bad programs that goes on storing objects in the memory without freeing them, then the application will occupy a large memory if the user uses the application for long time. So SPA has to be handled carefully as they are prone to Memeory Leak and its hazard.
+
+**Causes and their prevention**
+
+**1. Declaring global variables inside function**
 ```
-Create an html page
-<head>
-  <title>practice</title>
-</head>
-
-<body>
-  <h1 align="middle">Understand Javascript: The weird parts</h1>
-  <h2>Basics</h2>
-
-  <div id="message">
-    This is a message that is related to Garbage Collection.
-    <div>Browser Bugs</div>
-    <div>Browser Extension Bugs</div>
-    <div>Bad Code Architecture</div>
-  </div>
-
-  <script type="text/javascript" src="practice.js"></script>
-</body>
-```
-```
-function getMessage(){
-return document.getElementById("message")
-}
-
-var message = getMessage(); //line 1
-document.body.innerHTML = ""; //line 2
-```
-Here the line two, cleans up the body of an html page and its children. But it cannot clean the message object, that is storing the whole 'message' id div from the memory. Even though, this div is not visible in the page, but it remains in the memory and we can use them leisurely.
-
-Now if we add this code,
-var message = '';
-The 'message' div is now freed from the memory and it will no longer be available to anyone. Meaning, even if we write x = getMessage(), then x will contain null.
-
-*So this is how Garbage Collector works, the moment an Object loses it reference, it is removed from the memory.
-
-INTERNET EXPLORER < 8, experienced, this bad memory leak, where it was not able to clean the reference between DOM Objects and Javascript.
-```
-function setHandler(){
- var elem = document.getElementById("id");
- elem.onclick = function(){
-
- }
+function test() {
+	this.name = 'avishek';
+	sum = 1000;
 }
 ```
-elem and its closure was never cleaned.
+Now the variables of the function exists until the function's execution context is present in the stack. Once the function is popped out, its variables are also freed from memory. But in the above case, the variables gets attached to window and lives forever.
 
-**What can cause memory leak?**
+Remedy: 'use strict'
 
-1. setInterval/setTimeout
-If we do not clear the intervals, then the functions used are referenced internally and they are not cleaned until the interval is cleared.
+**2. Forgetting to clear interval**
 
-2. Closures
+
+Often we use setInterval in Js. But if we fail to clear the interval then the function exists in the memory. Hence all its dependencies will exists and cannot be freed.
+
+**3. Storing the DOM references**
+
+
+Sometimes we might store the DOM node (like whole big table) in our Js code. In future, if we remove this DOM node then it has to be removed from our Js variable too else it will remain in the memory. 
+
+Extra: This is also called 'circular reference between a javascript engine and the C++ objects of the browser that implements DOM'. When html page is parsed, its the browser's c++ objects that creates memory for the DOM and keeps its reference. And if we store the DOM in our Js variable, then there are two references pointing to the same object. Deleting from one, does not free the memory as it has been referenced from another object.  
+
+**4. Closures**
 ```
 function f(){
 	var a = "some really long string 1";
@@ -75,6 +47,20 @@ function f(){
 We know that in closure, the external function's variables always live in the memory until and unless the internal function is present in the memory. And Javascript does not keep only those variables that are used by the internal function in the memory, but keeps everything.
 
 So until and unless we have reference to the internal function, the data of external and internal function is alive in memory.
+
+The profiles and timeline tabs are basically used to monitor garbage collection.
+(https://auth0.com/blog/2016/01/26/four-types-of-leaks-in-your-javascript-code-and-how-to-get-rid-of-them/)
+
+INTERNET EXPLORER < 8, experienced, this bad memory leak, where it was not able to clean the reference between DOM Objects and Javascript.
+```
+function setHandler(){
+	 var elem = document.getElementById("id");
+	 elem.onclick = function(){
+
+	 }
+}
+```
+elem and its closure was never cleaned.
 
 ##Event delegation
 
@@ -141,7 +127,7 @@ two.onclick = function(event){
 We do not use x !== undefined to check if x is undefined or not because if x is not declared then it will throw an error. But typeof does not throw an error.
 
 ##MODULE Design Pattern
-	There are many design patterns in Javascript. This is Module Design pattern.
+There are many design patterns in Javascript. This is Module Design pattern.
 
 Module Design Pattern is one of the superb technique of coding in Javascript to give more security to the code and also to prevent any name clashes. In most of the npm packages, we see this technique being used. 
 ```
@@ -227,7 +213,7 @@ Its basically used by the third party vendors to include their script in our cod
 Yes. Meteor Blaze template engine.
 
 ##Same Origin Policy and CORS(Cross Origin Resource Sharing)
-	Browsers follow same origin policy, meaning a resource can be shared between two pages(entities) if they have the same origin.	
+Browsers follow same origin policy, meaning a resource can be shared between two pages(entities) if they have the same origin.	
 Two pages(entites) have the same origin if the protocol, hosts and the port are the same. If any of these differ then one page cannot share the resource with another. This was the traditional way of resource sharing. 
 
 But CORS allows us to share resources from different origin.
@@ -403,4 +389,180 @@ The complete flow on what happens when we type url in the browser
 
 In step 7, we could see that the server did not give the reponse immediately but asked the browser to redirect. One reason to do this is because of search engine rankings. If there are two urls for same page then search engine may consider them to be different sites. But search engine identifies permanent redirect, so any request going to www.google.com or www.google.co.in will be considered the same, hence higher ranking as more request flows to these two urls.
 
+##Are closures useful?
+Yes they are. Say we have a situation where we need to warn the user, if they click a button more than 3 times. 
+
+We need to create a variable and increment it. But if we create this variable globally or even inside some object, then other JS scripts can modify it. But using closure can be pretty safe as follows:
+
+Html
+```
+<button id="warn">Careful</button>
+```
+Js
+```
+function initiateCounter() {
+	var counter = 0;
+	return function () {
+		counter++;
+		if(counter >= 3) {
+			alert('Dont misuse the button');
+		}
+	}
+}
+
+var count = initiateCounter();
+document.getElementById('warn').addEventListener('click',function(){
+	count();
+});
+```
+So our variable is safe from external scripts.
+OR simply give an example of Module Design Pattern.
+
+##What are the techniques to optimize your Javascript code? <span id="code-optimization"></span>
+**1. Protoype**
+
+	
+When we create object from function contructor, we should always add method to the objects by using prototype to prevent copy of methods for every objects.
+
+Likewise, if we want to have a single copy of variable that is to be used by all objects created, then it too should be added in prototype.
+```
+var Person = function(firstName,lastName) {
+	this.firstName = firstName;
+	this.lastName = lastName
+}
+
+Person.prototype.getName = function () {
+	return this.firstName + ' ' + this.lastName;
+}
+
+Person.prototype.numberOfEyes = 2;
+```
+
+**2. Closures**
+
+
+Closures are powerful in Javascript but they are the most common source of memory leaks. A closure is slower than the inner function without closure which is slower than the reusing a static function.
+```
+function logger() {
+	var message = 'Hellow';
+	setTimeout(function(){
+		console.log(message);
+	},2000);
+}
+```
+is slower than
+```
+function logger() {
+	setTimeout(function(){
+		var message = 'Hellow';
+		console.log(message);
+	},2000);
+}
+```
+is slower than
+```
+function logMsg(){
+	var message = 'Hellow';
+	console.log(message);
+}
+
+function logger(){
+	setTimeout(logMsg,2000);
+}
+```
+Any function within another function, that uses the variable of parent function will create closure.
+
+
+**3. Scope Chain**
+
+Searching variable in the outer execution context can take longer. Eg
+```
+var a = 1;
+function test() {
+var b = 2;
+	return function () {
+		var c = 3;
+		console.log(a,b,c);
+	}
+}
+
+var res = test();
+res();
+```
+Accessing 'a' is slower than accessing 'b' which is slower than accessing 'c', due to scope chain.
+
+Would like to add the fact that we should always use local variable because it will faster as the function will search in its current execution context and find it. And when the function invocation is complete, the variable does not remain in the memory. As a result memory is optimized as well as time.
+
+One example, that I have figured:
+```
+function exp1 () {
+	var start = new Date().getTime();
+	var i;
+	for(i=0;i<10000000;i++);
+	var end = new Date().getTime();
+	console.log(end - start)
+}
+
+function exp2 () {
+	var start = new Date().getTime();
+	for(var i=0;i<10000000;i++);
+	var end = new Date().getTime();
+	console.log(end - start)	
+}
+```
+Most of time exp2 takes lesser time.
+
+
+**4. Avoid referencing objects and its properties.**
+
+The differences can be seen clearly here where we are trying to write a same function in two different ways:
+```
+function exp1 (x,n) {
+	var start = new Date().getTime();
+	
+	var s = '';
+	while(s.length < n) {
+		s = s + x;
+	}
+
+	var end = new Date().getTime();
+	console.log(end - start)
+}
+```
+```
+function exp2 (x,n) {
+	var start = new Date().getTime();
+	
+	var s = '';
+	while(n!=0) {
+		s = s + x;
+		n--;
+	}
+
+	var end = new Date().getTime();
+	console.log(end - start)	
+}
+```
+
+##What is "undefined x 1"?
+Its a way of displaying un-initialised index of an array in chrome. Eg:
+```
+var arr =  ['a','b','c','d','e','f'];
+
+delete arr[3];
+delete arr[2];
+```
+in chrome, when we type 'arr' in the console, we get:
+```
+["a", "b", undefined × 2, "e", "f"]
+```
+But in firefox, we get:
+```
+["a", "b", undefined, undefined, "e", "f"]
+```
+Remember, the length of an array will be 6, no matter how many elements we delete.
+
+## Pitfall of bar === "object"
+What is a potential pitfall with using typeof bar === "object" to determine if 	bar is an object? How can this pitfall be avoided?
+The expression becomes true even if the object bar is null.
 
